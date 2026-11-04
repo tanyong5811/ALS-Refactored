@@ -1,5 +1,7 @@
 # ALS Animation Adaptation Automation
 
+从 Unity 游戏发布包恢复动画、建立 SourceStaging 骨架并重定向到 ALS 的前置流程，见 [Unity 发布包动画提取、UE 导入与 ALS 重定向管线](Unity发布包动画提取与UE导入管线.md)。完成该文档的 ALS Skeleton、手指、Root 和冷启动门槛后，再使用本文流程制作移动曲线、Pose、BlendSpace、Standing/BasePose/Overlay 与 Profile。
+
 This directory is the portable, model-independent contract for adapting an external weapon locomotion set to ALS. Copying the complete `ALS` plugin transfers the editor library, build tool, validation tool, documentation, and optional AI skill adapter.
 
 ## Stable interface
