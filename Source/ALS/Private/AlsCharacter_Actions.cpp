@@ -1157,7 +1157,9 @@ void AAlsCharacter::StopRagdollingImplementation()
 	auto& FinalRagdollPose{AnimationInstance->SnapshotFinalRagdollPose()};
 
 	const auto PelvisTransform{GetMesh()->GetSocketTransform(UAlsConstants::PelvisBoneName())};
-	const auto PelvisRotation{PelvisTransform.Rotator()};
+	// Manny pelvis +Y points forward, +X follows the spine. Use the axes directly to avoid Euler roll flips.
+	const auto PelvisForward{PelvisTransform.GetUnitAxis(EAxis::Y)};
+	const auto SpineDirection{PelvisTransform.GetUnitAxis(EAxis::X)};
 
 	// Disable mesh physics simulation and enable capsule collision.
 
@@ -1177,10 +1179,13 @@ void AAlsCharacter::StopRagdollingImplementation()
 
 	// Determine whether the ragdoll is facing upward or downward and set the actor rotation accordingly.
 
-	const auto bRagdollFacingUpward{FMath::UnwindDegrees(PelvisRotation.Roll) <= 0.0f};
+	const auto bRagdollFacingUpward{PelvisForward.Z >= 0.0f};
 
 	auto NewActorRotation{GetActorRotation()};
-	NewActorRotation.Yaw = bRagdollFacingUpward ? PelvisRotation.Yaw - 180.0f : PelvisRotation.Yaw;
+	if (SpineDirection.SizeSquared2D() > UE_KINDA_SMALL_NUMBER)
+	{
+		NewActorRotation.Yaw = (bRagdollFacingUpward ? -SpineDirection : SpineDirection).Rotation().Yaw;
+	}
 
 	SetActorLocationAndRotation(NewActorLocation, NewActorRotation, false, nullptr, ETeleportType::TeleportPhysics);
 
